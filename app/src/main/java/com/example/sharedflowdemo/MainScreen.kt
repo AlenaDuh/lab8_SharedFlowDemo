@@ -23,6 +23,9 @@ fun MainScreen(
 
     LaunchedEffect(sharedFlow) {
         sharedFlow.collect {
+
+            println("Collecting $it")
+
             messages.add(it)
         }
     }
