@@ -12,6 +12,9 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.flow.SharedFlow
 
 @Composable
@@ -21,12 +24,14 @@ fun MainScreen(
 ) {
     val messages = remember { mutableStateListOf<Int>() }
 
-    LaunchedEffect(sharedFlow) {
-        sharedFlow.collect {
+    val lifecycleOwner = LocalLifecycleOwner.current
 
-            println("Collecting $it")
-
-            messages.add(it)
+    LaunchedEffect(sharedFlow, lifecycleOwner) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            sharedFlow.collect {
+                println("Collecting $it")
+                messages.add(it)
+            }
         }
     }
 
